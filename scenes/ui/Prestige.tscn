@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://dprestige1234"]
+
+[ext_resource type="Script" path="res://scenes/ui/Prestige.gd" id="1_pr"]
+
+[node name="Prestige" type="CanvasLayer"]
+layer = 50
+visible = false
+script = ExtResource("1_pr")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Background" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.75)
+mouse_filter = 0
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 60.0
+offset_right = -40.0
+offset_bottom = -40.0
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Panel/VBox/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cosmic Rebirth"
+
+[node name="CloseButton" type="Button" parent="Root/Panel/VBox/TitleBar"]
+layout_mode = 2
+text = "X"
+
+[node name="Stats" type="VBoxContainer" parent="Root/Panel/VBox"]
+layout_mode = 2
+
+[node name="ShardLabel" type="Label" parent="Root/Panel/VBox/Stats"]
+layout_mode = 2
+text = "Shards: 0"
+
+[node name="MultiplierLabel" type="Label" parent="Root/Panel/VBox/Stats"]
+layout_mode = 2
+text = "Multiplier: x1.00"
+
+[node name="PreviewLabel" type="Label" parent="Root/Panel/VBox/Stats"]
+layout_mode = 2
+text = "Rebirth gain: +0 shards"
+
+[node name="UpgradesSection" type="VBoxContainer" parent="Root/Panel/VBox"]
+layout_mode = 2
+
+[node name="SectionTitle" type="Label" parent="Root/Panel/VBox/UpgradesSection"]
+layout_mode = 2
+text = "Permanent Upgrades"
+
+[node name="UpgradesGrid" type="GridContainer" parent="Root/Panel/VBox/UpgradesSection"]
+layout_mode = 2
+columns = 3
+
+[node name="RebirthButton" type="Button" parent="Root/Panel/VBox"]
+layout_mode = 2
+visible = false
+text = "Cosmic Rebirth - Reset Everything"

@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://dpartmon12345"]
+
+[ext_resource type="Script" path="res://scenes/fx/ParticleMonitor.gd" id="1_pm"]
+
+[node name="ParticleMonitor" type="Control"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 540.0
+offset_right = 230.0
+offset_bottom = 680.0
+mouse_filter = 2
+script = ExtResource("1_pm")

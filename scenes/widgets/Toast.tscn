@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dtoast1234567"]
+
+[ext_resource type="Script" path="res://scenes/widgets/Toast.gd" id="1_toast"]
+
+[node name="Toast" type="PanelContainer"]
+script = ExtResource("1_toast")
+
+[node name="MessageLabel" type="Label" parent="."]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Achievement Unlocked"
+autowrap_mode = 3
+custom_minimum_size = Vector2(280, 0)

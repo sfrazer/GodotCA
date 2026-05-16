@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://c8nrwbk5llgnh"]
+
+[ext_resource type="Script" path="res://scenes/widgets/FloatText.gd" id="1_ft"]
+
+[node name="FloatText" type="Label"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("1_ft")

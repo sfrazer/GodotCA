@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://bq3nr37cg22q"]
+
+[ext_resource type="Script" uid="uid://oebmdrma7bho" path="res://scenes/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://dhud12345678" path="res://scenes/ui/HUD.tscn" id="2_hud"]
+[ext_resource type="PackedScene" uid="uid://dshop1234567" path="res://scenes/ui/Shop.tscn" id="3_shop"]
+[ext_resource type="PackedScene" uid="uid://dresearch1234" path="res://scenes/ui/ResearchTree.tscn" id="4_research"]
+[ext_resource type="PackedScene" uid="uid://dstarfield123" path="res://scenes/fx/Starfield.tscn" id="5_starfield"]
+[ext_resource type="PackedScene" uid="uid://dorb12345678" path="res://scenes/fx/Orb.tscn" id="6_orb"]
+[ext_resource type="PackedScene" uid="uid://dpartmon12345" path="res://scenes/fx/ParticleMonitor.tscn" id="7_partmon"]
+[ext_resource type="PackedScene" uid="uid://dcascade12345" path="res://scenes/fx/CascadeBurst.tscn" id="8_cascade"]
+[ext_resource type="PackedScene" uid="uid://dachiev12345" path="res://scenes/ui/Achievements.tscn" id="9_achievements"]
+[ext_resource type="PackedScene" uid="uid://dprestige1234" path="res://scenes/ui/Prestige.tscn" id="10_prestige"]
+[ext_resource type="PackedScene" uid="uid://dtoast1234567" path="res://scenes/widgets/Toast.tscn" id="11_toast"]
+[ext_resource type="PackedScene" uid="uid://dfloattext1234" path="res://scenes/widgets/FloatText.tscn" id="12_floattext"]
+
+[node name="Main" type="Node2D" unique_id=1163255741]
+script = ExtResource("1_main")
+
+[node name="GameTick" type="Timer" parent="." unique_id=162425877]
+wait_time = 0.1
+autostart = true
+
+[node name="StarfieldLayer" type="CanvasLayer" parent="." unique_id=1233925369]
+
+[node name="Starfield" parent="StarfieldLayer" unique_id=1269216855 instance=ExtResource("5_starfield")]
+
+[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=778526107]
+layer = 10
+
+[node name="HUD" parent="HUDLayer" unique_id=1070070972 instance=ExtResource("2_hud")]
+layout_mode = 3
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shop" parent="HUDLayer" unique_id=1825911334 instance=ExtResource("3_shop")]
+layout_mode = 3
+anchors_preset = 15
+offset_top = 100.0
+
+[node name="OrbLayer" type="CanvasLayer" parent="." unique_id=1706921557]
+layer = 40
+
+[node name="Orb" parent="OrbLayer" unique_id=1508250929 instance=ExtResource("6_orb")]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="ParticleMonitorLayer" type="CanvasLayer" parent="." unique_id=1506814627]
+layer = 65
+
+[node name="ParticleMonitor" parent="ParticleMonitorLayer" unique_id=199399224 instance=ExtResource("7_partmon")]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -140.0
+offset_right = 220.0
+offset_bottom = 0.0
+grow_vertical = 0
+
+[node name="CascadeBurstLayer" type="CanvasLayer" parent="." unique_id=13824616]
+layer = 70
+
+[node name="CascadeBurst" parent="CascadeBurstLayer" unique_id=850335506 instance=ExtResource("8_cascade")]
+
+[node name="ToastLayer" type="CanvasLayer" parent="." unique_id=945398372]
+layer = 80
+
+[node name="ToastStack" type="VBoxContainer" parent="ToastLayer"]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 10.0
+offset_right = 1170.0
+mouse_filter = 2
+
+[node name="ResearchTree" parent="." unique_id=377985003 instance=ExtResource("4_research")]
+
+[node name="Achievements" parent="." instance=ExtResource("9_achievements")]
+
+[node name="Prestige" parent="." instance=ExtResource("10_prestige")]

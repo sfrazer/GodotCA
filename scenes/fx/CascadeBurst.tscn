@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3 uid="uid://dcascade12345"]
+
+[ext_resource type="Script" path="res://scenes/fx/CascadeBurst.gd" id="1_cb"]
+
+[node name="CascadeBurst" type="Node2D"]
+script = ExtResource("1_cb")
+
+[node name="Particles" type="CPUParticles2D" parent="."]
+amount = 12
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+gravity = Vector2(0, 100)
+color = Color(1, 0.624, 0.263, 1)
+emitting = false

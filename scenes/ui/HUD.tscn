@@ -1,0 +1,89 @@
+[gd_scene load_steps=2 format=3 uid="uid://dhud12345678"]
+
+[ext_resource type="Script" path="res://scenes/ui/HUD.gd" id="1_hud"]
+
+[node name="HUD" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="TopPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+
+[node name="Row" type="HBoxContainer" parent="TopPanel"]
+layout_mode = 2
+
+[node name="Resources" type="HBoxContainer" parent="TopPanel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Stardust" type="VBoxContainer" parent="TopPanel/Row/Resources"]
+layout_mode = 2
+
+[node name="StardustName" type="Label" parent="TopPanel/Row/Resources/Stardust"]
+layout_mode = 2
+text = "Stardust"
+
+[node name="StardustAmount" type="Label" parent="TopPanel/Row/Resources/Stardust"]
+layout_mode = 2
+text = "0"
+
+[node name="StardustRate" type="Label" parent="TopPanel/Row/Resources/Stardust"]
+layout_mode = 2
+
+[node name="Lunar" type="VBoxContainer" parent="TopPanel/Row/Resources"]
+layout_mode = 2
+visible = false
+
+[node name="LunarName" type="Label" parent="TopPanel/Row/Resources/Lunar"]
+layout_mode = 2
+text = "Lunar Essence"
+
+[node name="LunarAmount" type="Label" parent="TopPanel/Row/Resources/Lunar"]
+layout_mode = 2
+text = "0"
+
+[node name="LunarRate" type="Label" parent="TopPanel/Row/Resources/Lunar"]
+layout_mode = 2
+
+[node name="Solar" type="VBoxContainer" parent="TopPanel/Row/Resources"]
+layout_mode = 2
+visible = false
+
+[node name="SolarName" type="Label" parent="TopPanel/Row/Resources/Solar"]
+layout_mode = 2
+text = "Solar Flare"
+
+[node name="SolarAmount" type="Label" parent="TopPanel/Row/Resources/Solar"]
+layout_mode = 2
+text = "0"
+
+[node name="SolarRate" type="Label" parent="TopPanel/Row/Resources/Solar"]
+layout_mode = 2
+
+[node name="Actions" type="VBoxContainer" parent="TopPanel/Row"]
+layout_mode = 2
+
+[node name="GatherButton" type="Button" parent="TopPanel/Row/Actions"]
+layout_mode = 2
+text = "Gather Stardust"
+
+[node name="NavRow" type="HBoxContainer" parent="TopPanel/Row/Actions"]
+layout_mode = 2
+
+[node name="ResearchButton" type="Button" parent="TopPanel/Row/Actions/NavRow"]
+layout_mode = 2
+text = "Research"
+
+[node name="AchievementsButton" type="Button" parent="TopPanel/Row/Actions/NavRow"]
+layout_mode = 2
+text = "Achievements"
+
+[node name="PrestigeButton" type="Button" parent="TopPanel/Row/Actions/NavRow"]
+layout_mode = 2
+text = "Prestige"
+visible = false

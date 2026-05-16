@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3 uid="uid://dbuybtn12345"]
+
+[ext_resource type="Script" path="res://scenes/widgets/BuyButton.gd" id="1_buybtn"]
+
+[node name="BuyButton" type="Button"]
+custom_minimum_size = Vector2(100, 64)
+script = ExtResource("1_buybtn")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 1
+alignment = 1
+
+[node name="UpgradeName" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+mouse_filter = 2
+text = "Upgrade"
+
+[node name="UpgradeCost" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+mouse_filter = 2
+text = "-"
+
+[node name="UpgradeOwned" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+mouse_filter = 2
+text = "x0"

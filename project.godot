@@ -10,9 +10,26 @@ config_version=5
 
 [application]
 
-config/name="New Game Project"
+config/name="Celestial Alchemist"
+run/main_scene="uid://bq3nr37cg22q"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
+config/run/main_scene="res://scenes/Main.tscn"
+
+[autoload]
+
+Research="*res://autoloads/Research.gd"
+State="*res://autoloads/State.gd"
+CA="*res://autoloads/Engine.gd"
+Util="*res://autoloads/Util.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[gui]
+
+theme/custom="res://resources/theme.tres"
 
 [physics]
 
@@ -21,3 +38,10 @@ config/icon="res://icon.svg"
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+
+[steam]
+
+initialization/app_id=0
+initialization/initialize_on_startup=false
+initialization/embed_callbacks=false
+multiplayer_peer/max_channels=4

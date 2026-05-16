@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://dshop1234567"]
+
+[ext_resource type="Script" path="res://scenes/ui/Shop.gd" id="1_shop"]
+
+[node name="Shop" type="Control"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 100
+script = ExtResource("1_shop")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Content" type="VBoxContainer" parent="ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StardustSection" type="VBoxContainer" parent="ScrollContainer/Content"]
+layout_mode = 2
+
+[node name="StardustHeader" type="HBoxContainer" parent="ScrollContainer/Content/StardustSection"]
+layout_mode = 2
+
+[node name="StardustLabel" type="Label" parent="ScrollContainer/Content/StardustSection/StardustHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Stardust"
+
+[node name="StardustRate" type="Label" parent="ScrollContainer/Content/StardustSection/StardustHeader"]
+layout_mode = 2
+
+[node name="StardustUpgrades" type="HBoxContainer" parent="ScrollContainer/Content/StardustSection"]
+layout_mode = 2
+
+[node name="LunarSection" type="VBoxContainer" parent="ScrollContainer/Content"]
+layout_mode = 2
+visible = false
+
+[node name="LunarHeader" type="HBoxContainer" parent="ScrollContainer/Content/LunarSection"]
+layout_mode = 2
+
+[node name="LunarLabel" type="Label" parent="ScrollContainer/Content/LunarSection/LunarHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Lunar Essence"
+
+[node name="LunarRate" type="Label" parent="ScrollContainer/Content/LunarSection/LunarHeader"]
+layout_mode = 2
+
+[node name="LunarUpgrades" type="HBoxContainer" parent="ScrollContainer/Content/LunarSection"]
+layout_mode = 2
+
+[node name="SolarSection" type="VBoxContainer" parent="ScrollContainer/Content"]
+layout_mode = 2
+visible = false
+
+[node name="SolarHeader" type="HBoxContainer" parent="ScrollContainer/Content/SolarSection"]
+layout_mode = 2
+
+[node name="SolarLabel" type="Label" parent="ScrollContainer/Content/SolarSection/SolarHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Solar Flare"
+
+[node name="SolarRate" type="Label" parent="ScrollContainer/Content/SolarSection/SolarHeader"]
+layout_mode = 2
+
+[node name="SolarUpgrades" type="HBoxContainer" parent="ScrollContainer/Content/SolarSection"]
+layout_mode = 2

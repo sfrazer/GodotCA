@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://dresearch1234"]
+
+[ext_resource type="Script" path="res://scenes/ui/ResearchTree.gd" id="1_rt"]
+
+[node name="ResearchTree" type="CanvasLayer"]
+layer = 50
+visible = false
+script = ExtResource("1_rt")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Background" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.75)
+mouse_filter = 0
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 60.0
+offset_right = -40.0
+offset_bottom = -40.0
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+
+[node name="TitleBar" type="HBoxContainer" parent="Root/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Panel/VBox/TitleBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Research Tree"
+
+[node name="CloseButton" type="Button" parent="Root/Panel/VBox/TitleBar"]
+layout_mode = 2
+text = "X"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Root/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TreeCanvas" type="Control" parent="Root/Panel/VBox/ScrollContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(1240, 640)
+size_flags_horizontal = 3
+
+[node name="Tooltip" type="PanelContainer" parent="Root"]
+layout_mode = 0
+visible = false
+mouse_filter = 2
+custom_minimum_size = Vector2(200, 0)
+
+[node name="TooltipVBox" type="VBoxContainer" parent="Root/Tooltip"]
+layout_mode = 2
+
+[node name="TooltipName" type="Label" parent="Root/Tooltip/TooltipVBox"]
+layout_mode = 2
+text = "Node Name"
+
+[node name="TooltipDesc" type="Label" parent="Root/Tooltip/TooltipVBox"]
+layout_mode = 2
+text = "Description"
+autowrap_mode = 3
+custom_minimum_size = Vector2(200, 0)
+
+[node name="TooltipCost" type="Label" parent="Root/Tooltip/TooltipVBox"]
+layout_mode = 2
+text = "Cost: 0"

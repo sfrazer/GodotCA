@@ -4,11 +4,10 @@ This file provides guidance to Claude Code when working with this repository.
 
 ## Project Overview
 
-**Celestial Alchemist** — a Steam incremental game (Windows/Mac/Linux) built in **Godot 4.x** with **GDScript**. No C#. No build step beyond the Godot export pipeline.
+**Celestial Alchemist** — a desktop incremental game (Windows/Mac/Linux) built in **Godot 4.x** with **GDScript**. No C#. No build step beyond the Godot export pipeline.
 
 - **Run locally**: Open `project.godot` in the Godot editor, press F5.
 - **Save data**: `user://save.json` via `FileAccess`. On desktop this is `~/.local/share/godot/app_userdata/Celestial Alchemist/` (Linux), `~/Library/Application Support/Celestial Alchemist/` (Mac), or `%APPDATA%\Godot\app_userdata\Celestial Alchemist\` (Windows).
-- **Steam**: GodotSteam GDExtension (`addons/godotsteam/`). Use AppID 480 for local testing before a real Steam AppID is assigned.
 
 This is a port of a web-based original. See the **Web-to-Godot Reference** section for the full mapping.
 
@@ -18,14 +17,14 @@ This is a port of a web-based original. See the **Web-to-Godot Reference** secti
 
 ```
 project.godot
-steam_appid.txt              — Steam AppID (480 for dev, real ID for release)
 addons/
   gut/                       — Godot Unit Testing framework
-  godotsteam/                — GodotSteam GDExtension binaries + plugin
+  godotsteam/                — GodotSteam binaries (present but plugin disabled)
 autoloads/
   Research.gd                — RESEARCH_NODES data + helpers (registered first)
   State.gd                   — game_state dict; all mutable state lives here
-  Engine.gd                  — stateless production logic, cost formulas, tick
+  Engine.gd                  — stateless production logic, cost formulas, tick (registered as autoload `CA`)
+  Util.gd                    — pure helpers: fmt(), fmt_rate()
 scenes/
   Main.tscn + Main.gd        — root scene; owns overlay management + game tick Timer
   ui/
@@ -36,14 +35,14 @@ scenes/
     Prestige.tscn + .gd      — full-screen overlay, shard stats + permanent upgrades
   fx/
     Starfield.tscn + .gd     — warp starfield background (CanvasLayer z=1)
-    CascadeBurst.tscn + .gd  — Radiant Cascade particle FX (CanvasLayer z=7)
-    ParticleMonitor.tscn + .gd — bouncing upgrade-count dots
-    Orb.tscn + .gd           — periodic clickable bouncing orb
+    CascadeBurst.tscn + .gd  — Radiant Cascade particle FX (CanvasLayer z=70)
+    ParticleMonitor.tscn + .gd — bouncing upgrade-count dots (CanvasLayer z=65)
+    Orb.tscn + .gd           — periodic clickable bouncing orb (CanvasLayer z=40)
   widgets/
-    Toast.tscn               — transient unlock/achievement notification
-    FloatText.tscn           — rising "+N Resource" floating label
+    Toast.tscn + .gd         — transient unlock/achievement notification
+    FloatText.tscn + .gd     — rising "+N Resource" floating label
 resources/
-  theme.tres                 — global UI theme (fonts, colors, button styles)
+  theme.tres                 — global UI theme (cosmic dark, applied via project.godot [gui])
 tests/
   test_engine.gd             — upgrade costs, click amount, production rates
   test_state.gd              — spend_resource, save/load round-trip, prestige_reset
@@ -57,11 +56,14 @@ tests/
 ### Autoload Singletons
 
 Registered in Project Settings → Autoloads in this order:
-1. `Research` — must load first; Engine and Main both depend on it
+1. `Research` — must load first; CA and Main both depend on it
 2. `State` — owns all mutable game data; all writes go through here
-3. `Engine` — stateless logic; reads from State, never writes directly
+3. `CA` — stateless logic; reads from State, never writes directly (`autoloads/Engine.gd`, registered as `CA` to avoid shadowing Godot's built-in `Engine` class)
+4. `Util` — pure helpers: `fmt()`, `fmt_rate()`
 
-Access anywhere as `Research.get_node_state(id)`, `State.game_state`, `Engine.get_upgrade_cost(name)`.
+Access anywhere as `Research.get_node_state(id)`, `State.game_state`, `CA.get_upgrade_cost(name)`.
+
+> **Naming note**: The game logic autoload file is `autoloads/Engine.gd` but is registered as `CA` in project.godot. Godot's built-in `Engine` class takes precedence in GDScript's global namespace, making `Engine.method()` resolve to the native class rather than the autoload. Always use `CA.method()` in code.
 
 ### Dual-Loop Design (critical)
 
@@ -69,7 +71,7 @@ The game has two independent loops — do not collapse them:
 
 **Game tick** (10 Hz, fixed):
 - `Timer` node in `Main.tscn`, `wait_time = 0.1`, `autostart = true`
-- `timeout` signal → `Engine.process_tick(0.1)`
+- `timeout` signal → `CA.process_tick(0.1)`
 - Handles production, cascade rolls, unlock threshold checks, achievement checks
 
 **Visual loop** (display refresh rate):
@@ -82,7 +84,7 @@ The game has two independent loops — do not collapse them:
 ### Overlay Management
 
 Research, Achievements, and Prestige are mutually exclusive full-screen overlays.
-- Each is a `CanvasLayer` (z-index 10) toggled via `visible`
+- Each is a `CanvasLayer` (z=50) toggled via `visible`
 - `Main.gd` owns all show/hide logic; opening one closes the others
 - `render_*` functions (full grid/tree rebuild) are called **only** on open or after a purchase — never from `_process`
 - `update_*` functions (live number refreshes) are safe to call from `_process`
@@ -122,9 +124,21 @@ GDScript snake_case throughout. Prefixes mirror the web original:
 
 Static data arrays live in the file that primarily interacts with them:
 - `RESEARCH_NODES` / `RESEARCH_NODE_MAP` in `Research.gd`
-- `PRESTIGE_UPGRADES`, `UPGRADE_BASE_RATES`, `UPGRADE_BASE_COSTS`, `UPGRADE_RESOURCE`, `UPGRADE_GROUP` in `Engine.gd`
+- `PRESTIGE_UPGRADES`, `UPGRADE_BASE_RATES`, `UPGRADE_BASE_COSTS`, `UPGRADE_RESOURCE`, `UPGRADE_GROUP` in `Engine.gd` (accessed via `CA`)
 
 When adding new content, add data to the same file as the functions that read it.
+
+---
+
+## GDScript Gotchas
+
+These are non-obvious rules that have bitten us before — follow them exactly:
+
+- **Always use `CA.method()`**, never `Engine.method()`. Godot's built-in `Engine` class shadows the autoload.
+- **Dictionary dot-access returns `Variant`**. Never use `:=` inference on dict values — always annotate explicitly: `var x: Dictionary = State.game_state.upgrades`. Using `:=` causes parse errors when the value is used arithmetically.
+- **`const` arrays must be untyped**: use `const FOO: Array = [...]` not `const FOO: Array[String] = [...]` — the typed form is a parse error in GDScript 4 const context.
+- **`render_prestige_overlay()` must use `call_deferred`** when called from a button press handler. Destroying button nodes during their own `pressed` signal crashes.
+- **Never call `render_*` from `_process`**. Use `update_*` for live refreshes and the `_needs_render` / `_was_visible` pattern to trigger renders only on overlay open.
 
 ---
 
@@ -222,12 +236,13 @@ On rebirth: resources, upgrades, unlocks, stats, research reset. Achievements an
 - `solar_cascade_1` 5%/tick cross-resource burst (600 SF) → `solar_cascade_2` 12%/tick (3k SF)
 
 ### Rendering
-`ResearchTree.tscn` contains a `Control` with a `SubViewport` sized 1200×800.
-- Each node is an instanced `Button` scene; `position` set from `layout` data
-- Edges are `Line2D` nodes; color: gold (`rgba(255,215,0,0.6)`) if both endpoints unlocked, dim white otherwise
+`ResearchTree.tscn` contains a `CanvasLayer` (z=50) with a scrollable `Control` canvas sized 1240×640.
+- Each node is a `Button` instanced at its `layout` position; stored in `_node_buttons` dict
+- Edges are `Line2D` nodes: gold (`rgba(255,215,0,0.6)`) if both endpoints unlocked, dim white otherwise
 - Single `PanelContainer` tooltip tracks mouse position via `_process`; hidden when not hovering a node
-- `refresh_node_states()` — updates button modulate/style each frame while overlay is open (safe, no node destruction)
-- `render_research_tree()` — instantiates all node and edge scenes; called only on first open
+- `refresh_node_states()` — updates button modulate/disabled each frame while overlay is open (safe, no node destruction)
+- `render_research_tree()` — instantiates all node and edge scenes; called only on first open (guarded by `_rendered` flag)
+- On `prestige_reset_complete`: clears `_rendered`, queues children free, hides overlay
 
 ---
 
@@ -300,20 +315,22 @@ State.reset_game() -> void
 # State.gd
 func save_game() -> void:
     var file := FileAccess.open("user://save.json", FileAccess.WRITE)
-    file.store_string(JSON.stringify(_serializable_state()))
+    if file:
+        file.store_string(JSON.stringify(_serializable_state()))
 
 func load_game() -> bool:
     if not FileAccess.file_exists("user://save.json"):
         return false
     var file := FileAccess.open("user://save.json", FileAccess.READ)
+    if not file:
+        return false
     var data = JSON.parse_string(file.get_as_text())
-    if data == null:
+    if data == null or typeof(data) != TYPE_DICTIONARY:
         return false
     deep_merge(game_state, data)
     return true
 
 func _serializable_state() -> Dictionary:
-    # Return game_state minus transient fields (cascade_fired, pending_unlock_show)
     return game_state.duplicate(true)
 ```
 
@@ -321,7 +338,7 @@ func _serializable_state() -> Dictionary:
 
 ## Number Formatting
 
-All resource counts and rates use a shared `fmt(n: float) -> String` function in a utility autoload or static helper. Tiers:
+All resource counts and rates use `Util.fmt(n)` and `Util.fmt_rate(n)`. Tiers:
 
 ```
 K=1e3, M=1e6, B=1e9, T=1e12, Qa=1e15, Qi=1e18, Sx=1e21, Sp=1e24,
@@ -356,25 +373,24 @@ _bg_color = _bg_color.lerp(target_color, f)
 ```
 Three gradient states: base `#1a0040` → lunar `#001a40` → solar `#1a0800`. On first frame, snap immediately (avoids jank on loaded saves).
 
-Call `queue_redraw()` each frame to trigger `_draw()`.
+Dictionary values used in arithmetic must be explicitly cast: `star.r as float`, `star.angle as float`. Never use `:=` inference on dict values.
 
-### Cascade Burst (`CascadeBurst.tscn`, CanvasLayer z=7)
+### Cascade Burst (`CascadeBurst.tscn`, CanvasLayer z=70)
 `CPUParticles2D` node, 12 particles per burst, orange (`#ff9f43`), lifetime ~0.6s.
 Triggered when `State.cascade_fired` is true; reset the flag immediately after emitting.
-Set `global_position` from Solar HUD node's `global_position` at emit time.
-Aim direction: angle from Solar HUD toward Stardust HUD via `atan2`.
+Sets `global_position` from the Solar HUD node's rect center at emit time.
 
-### Particle Monitor (`ParticleMonitor.tscn`)
-Custom `CanvasItem` with `_draw()`, or a `SubViewport`. Fixed size (220×140 logical units).
+### Particle Monitor (`ParticleMonitor.tscn`, CanvasLayer z=65)
+Custom `Control` with `_draw()`. Fixed size (220×140).
 One bouncing dot per upgrade unit owned: gold (`#ffd700`) stardust, blue (`#7eb8f7`) lunar, orange (`#ff9f43`) solar.
-On upgrade count increase: add dot with random position and velocity. On count decrease (prestige/reset): clear all dots.
+On upgrade count increase: add dot. On `prestige_reset_complete`: clear all dots.
 Dots bounce off container edges. Call `queue_redraw()` each frame.
 
-### Orb (`Orb.tscn`)
-`Label` (or `TextureRect`) with `_process(delta)` velocity bounce — not a physics body.
-Velocity per axis: `(0.1 + randf() * 0.4) * sign` pixels per frame.
-Bounce: negate velocity component when hitting viewport edges.
-Spawn via `Timer` (one-shot): 60s initial delay, then 60–600s random after each despawn.
+### Orb (`Orb.tscn`, CanvasLayer z=40)
+`Control` with `_process(delta)` velocity bounce — not a physics body.
+Velocity per axis in px/frame (not multiplied by delta). Bounce by negating velocity on viewport edge hit.
+Click via `_gui_input`: awards `10 + randi() % 41` of highest unlocked resource, shows FloatText.
+60s initial spawn delay; 60–600s random respawn after each despawn.
 
 ---
 
@@ -383,19 +399,17 @@ Spawn via `Timer` (one-shot): 60s initial delay, then 60–600s random after eac
 - Shop sections hidden until their resource is unlocked (`visible = false`).
 - Shop section headers show live passive production rate (`+N.NN/s`).
 - Buy buttons: three-line layout — label (top), cost (middle), owned count (bottom).
-- Unlock buttons sit at the right end of the upgrade row.
 - "Reset Universe" requires confirmation dialog before clearing state.
-- The Research button gets a `.has_affordable` state (gold border + pulse) when any node is in `unlockable` state.
-- Overlays open below the HUD (set `CanvasLayer` offset or anchor to account for HUD height).
+- The Research button gets a gold tint when any node is in `unlockable` state (checked in `HUD.update_hud()`).
+- Overlays are CanvasLayer z=50; they open below the HUD (z=10).
 - The Rebirth button is hidden until `get_prestige_shard_gain() >= 1`; shows a purple glow animation when visible.
 - `update_prestige_stats()` (live number refresh) runs every frame when prestige overlay is open.
-- `render_prestige_overlay()` (full grid rebuild) is called only on open or after a purchase. Never call it from `_process` — it destroys button nodes between `_gui_input` press and release.
+- `render_prestige_overlay()` (full grid rebuild) is called only on open or after a purchase via `call_deferred`.
 
 ### z-index / CanvasLayer Stack
 ```
 Starfield       z=1
-Main content    z=2  (default)
-HUD             z=10 (or just high anchor priority)
+HUD             z=10
 Orb             z=40
 Overlays        z=50
 Tooltip         z=60
@@ -408,9 +422,9 @@ Toasts          z=80
 
 ## Testing (GUT)
 
-Install: Download GUT from https://github.com/bitwes/Gut, place in `addons/gut/`, enable in Project Settings.
+GUT 9.6.0 is in `addons/gut/` and enabled in project.godot.
 
-Run all tests:
+Run all tests headlessly:
 ```bash
 godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/
 ```
@@ -425,36 +439,13 @@ Each test file calls `State.reset_game()` in `before_each()` for a fresh state.
 
 ---
 
-## Steam Integration (GodotSteam)
-
-Plugin: [GodotSteam](https://godotsteam.com/) — GDExtension for Godot 4.
-Setup: Download pre-built binaries → `addons/godotsteam/`. Enable in Project Settings → Plugins.
-
-```gdscript
-# Wire in Achievements.gd after unlocking an achievement:
-if Steam.is_steam_running():
-    Steam.set_achievement(achievement_id)
-    Steam.store_stats()
-
-# Cloud save mirror:
-func _save_to_steam_cloud(json: String) -> void:
-    if Steam.is_steam_running():
-        Steam.file_write("save.json", json.to_utf8_buffer(), json.length())
-```
-
-- Place `steam_appid.txt` in project root with value `480` during development.
-- Replace with real AppID before submitting to Steam.
-- Call `Steam.run_callbacks()` in `Main._process()` for overlay/achievement callbacks to fire.
-
----
-
 ## Web-to-Godot Reference
 
 | Web (original) | Godot (this repo) |
 |----------------|-------------------|
 | `js/research.js` | `autoloads/Research.gd` |
 | `js/state.js` | `autoloads/State.gd` |
-| `js/engine.js` | `autoloads/Engine.gd` |
+| `js/engine.js` | `autoloads/Engine.gd` (registered as autoload `CA`) |
 | `js/game.js` | `scenes/Main.gd` + `scenes/ui/*.gd` |
 | `index.html` | `scenes/Main.tscn` + `scenes/ui/*.tscn` |
 | `style.css` | `resources/theme.tres` + inline properties |
@@ -462,13 +453,13 @@ func _save_to_steam_cloud(json: String) -> void:
 | `requestAnimationFrame(uiLoop)` | `_process(delta)` |
 | `localStorage` | `FileAccess` → `user://save.json` |
 | Canvas 2D starfield + FX | `Node2D._draw()` / `CPUParticles2D` |
-| SVG `<line>` edges in research tree | `Line2D` nodes or `draw_line()` in `_draw()` |
-| DOM event delegation (`closest`) | Per-container script, check signal source by node name/group |
+| SVG `<line>` edges in research tree | `Line2D` nodes in `render_research_tree()` |
+| DOM event delegation (`closest`) | Per-container script, signal source by node name/group |
 | `gameState._pendingUnlockShow` flag | `State` signal: `unlock_threshold_reached(resource_name)` |
 | Achievement polling every RAF frame | Signals: `State.resource_added`, `State.research_unlocked` |
-| `renderPrestigeOverlay()` guard | Never call `render_*` from `_process`; use `update_*` instead |
+| `renderPrestigeOverlay()` guard | Never call `render_*` from `_process`; use `call_deferred` from button handlers |
 | `test/tests.js` | `tests/test_*.gd` (GUT framework) |
-| `UPGRADE_BASE_RATES` / `UPGRADE_BASE_COSTS` | Same constants in `Engine.gd` |
+| `UPGRADE_BASE_RATES` / `UPGRADE_BASE_COSTS` | Same constants in `Engine.gd` (access via `CA`) |
 | `RESEARCH_NODES` array | Same array in `Research.gd`, keys renamed to snake_case |
 | `deepMerge(target, source)` | `State.deep_merge(target, source)` — source always wins |
-| `fmt(n)` number formatter | Shared static function or autoload utility |
+| `fmt(n)` number formatter | `Util.fmt(n)` / `Util.fmt_rate(n)` — registered autoload `Util` |
